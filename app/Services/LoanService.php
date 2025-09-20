@@ -41,7 +41,7 @@ class LoanService
         for ($i = 1; $i <= $terms; $i++) {
             $installment = $baseAmount;
             
-            // Add 1 to the last $remainder number of installments 
+        
             if ($i > ($terms - $remainder)) {
                 $installment += 1;
             }
@@ -73,7 +73,7 @@ class LoanService
     {
         $remainingPayment = $amount;
         
-        // Process scheduled repayments in order (due_date)
+        
         $scheduledRepayments = $loan->scheduledRepayments()
             ->where('status', ScheduledRepayment::STATUS_DUE)
             ->orWhere('status', ScheduledRepayment::STATUS_PARTIAL)
@@ -91,7 +91,7 @@ class LoanService
             $newOutstanding = $outstandingAmount - $paymentForThis;
             $remainingPayment -= $paymentForThis;
 
-            // Determine status
+            
             $status = ScheduledRepayment::STATUS_DUE;
             if ($newOutstanding == 0) {
                 $status = ScheduledRepayment::STATUS_REPAID;
@@ -105,14 +105,14 @@ class LoanService
             ]);
         }
 
-        // Update loan
+        
         $newLoanOutstanding = $loan->outstanding_amount - $amount;
         $loan->update([
             'outstanding_amount' => $newLoanOutstanding,
             'status' => ($newLoanOutstanding <= 0) ? Loan::STATUS_REPAID : Loan::STATUS_DUE,
         ]);
 
-        // Store the received repayment
+        
         $receivedRepayment = ReceivedRepayment::create([
             'loan_id' => $loan->id,
             'amount' => $amount,
